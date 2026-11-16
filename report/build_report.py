@@ -50,18 +50,26 @@ def fix_title_page(doc):
 
 
 def add_code(doc, text):
-    """Фрагмент кода или JSON: моноширинный шрифт, без красной строки."""
-    p = doc.add_paragraph(style="Normal")
-    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    p.paragraph_format.first_line_indent = Cm(0)
-    p.paragraph_format.line_spacing = 1.0
-    p.paragraph_format.space_before = Pt(0)
-    p.paragraph_format.space_after = Pt(6)
-    run = p.add_run(text)
-    run.font.name = "Courier New"
-    run._element.rPr.rFonts.set(qn("w:eastAsia"), "Courier New")
-    run.font.size = Pt(9.5)
-    return p
+    """Фрагмент кода стилем «Код программы» из шаблона."""
+    try:
+        p = doc.add_paragraph(style="Код программы")
+        p.add_run(text.replace("\u2014", "\u2013").replace("\u2015", "\u2013"))
+        num_pr = p._p.get_or_add_pPr().get_or_add_numPr()
+        num_pr.get_or_add_ilvl().val = 0
+        num_pr.get_or_add_numId().val = 0
+        return p
+    except KeyError:
+        p = doc.add_paragraph(style="Normal")
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p.paragraph_format.first_line_indent = Cm(0)
+        p.paragraph_format.line_spacing = 1.0
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(6)
+        run = p.add_run(text.replace("\u2014", "\u2013"))
+        run.font.name = "Consolas"
+        run._element.rPr.rFonts.set(qn("w:eastAsia"), "Consolas")
+        run.font.size = Pt(12)
+        return p
 
 
 def add_caption_note(doc, text):
@@ -868,7 +876,7 @@ def build():
             ["NOT_FOUND", "404", "Курьер или доставка не найдены"],
             ["PHONE_ALREADY_REGISTERED", "409", "Телефон уже используется"],
             ["DELIVERY_IN_PROGRESS", "409", "Попытка завершить смену во время доставки"],
-            ["STATUS_TRANSITION_NOT_ALLOWED", "409", "Нарушен порядок этапов доставки"],
+            ["STATUS_TRANSITION_\nNOT_ALLOWED", "409", "Нарушен порядок этапов доставки"],
             ["DELIVERY_ALREADY_FINISHED", "409", "Доставка уже завершена или отменена"],
             ["DELIVERY_NOT_ASSIGNED", "409", "Доставка ещё не назначена курьеру"],
             ["MAPS_UNAVAILABLE", "502", "Картографический сервис недоступен"],
@@ -1012,7 +1020,7 @@ def build():
         doc,
         FIG / "09-validation-error.png",
         "Обработка некорректных данных при создании доставки",
-        width_cm=11.0,
+        width_cm=8.0,
     )
 
     # ---------------------------------------------------------------- ВЫВОД
