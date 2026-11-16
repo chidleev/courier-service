@@ -1,0 +1,57 @@
+﻿@startuml 02-er-model
+!theme plain
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam dpi 150
+skinparam shadowing false
+skinparam linetype ortho
+skinparam ArrowColor #475467
+skinparam ArrowFontSize 11
+skinparam entityBackgroundColor #FFF8EE
+skinparam entityBorderColor #A15C00
+hide circle
+left to right direction
+skinparam nodesep 90
+skinparam ranksep 140
+
+entity "couriers" as couriers {
+  * id : UUID <<PK>>
+  --
+  * name : VARCHAR(120)
+  * phone : VARCHAR(20) <<UK>>
+  * password_hash : VARCHAR(100)
+  * status : VARCHAR(20)
+  latitude : DECIMAL(9,6)
+  longitude : DECIMAL(9,6)
+  location_updated_at : TIMESTAMP
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+}
+
+entity "deliveries" as deliveries {
+  * id : UUID <<PK>>
+  --
+  * order_id : UUID <<UK>>
+  courier_id : UUID <<FK>>
+  * pickup_address : VARCHAR(255)
+  pickup_latitude : DECIMAL(9,6)
+  pickup_longitude : DECIMAL(9,6)
+  * delivery_address : VARCHAR(255)
+  * delivery_latitude : DECIMAL(9,6)
+  * delivery_longitude : DECIMAL(9,6)
+  distance_meters : INTEGER
+  courier_to_pickup_meters : INTEGER
+  estimated_minutes : INTEGER
+  route_geometry : JSON
+  status : VARCHAR(30)
+  cancel_reason : VARCHAR(255)
+  search_deadline_at : TIMESTAMP
+  assigned_at : TIMESTAMP
+  picked_up_at : TIMESTAMP
+  started_at : TIMESTAMP
+  completed_at : TIMESTAMP
+  cancelled_at : TIMESTAMP
+}
+
+couriers ||--o{ deliveries
+@enduml

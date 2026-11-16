@@ -1,0 +1,14 @@
+node_modules/
+data/
+coverage/
+.env
+.env.local
+.env.*.local
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.vscode/*.log
+report/out/
+report/tmp/
+.playwright-mcp/

@@ -1,0 +1,37 @@
+﻿@startuml 11-deployment
+!theme plain
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam dpi 150
+skinparam shadowing false
+skinparam ArrowColor #475467
+skinparam nodeBackgroundColor #F8FAFF
+skinparam nodeBorderColor #2554C7
+skinparam databaseBackgroundColor #FFF4E5
+skinparam databaseBorderColor #A15C00
+skinparam artifactBackgroundColor #F4F6FB
+
+actor "Приложение\nкурьера" as APP
+actor "Order Service" as OS
+
+node "Serv00" as SERV00 {
+  node "Phusion Passenger" as P
+  node "Node.js 22\napp.js + Express" as A
+  database "PostgreSQL\npgsqlX.serv00.com" as DB
+  artifact ".env" as ENV
+  artifact "logs/error.log" as LOG
+  artifact "Git-репозиторий" as GIT
+}
+
+cloud "openrouteservice\nили mock-режим" as MAPS
+
+APP --> P : HTTPS + JWT
+OS --> P : HTTPS +\nX-Service-Token
+P --> A
+ENV ..> A : переменные окружения
+A --> DB : Sequelize
+A ..> LOG : журналирование
+GIT ..> A : git pull / deploy
+A --> MAPS : HTTPS + ORS_API_KEY
+A --> OS : webhook-события
+@enduml

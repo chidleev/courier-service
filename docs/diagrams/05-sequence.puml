@@ -1,0 +1,40 @@
+﻿@startuml 05-sequence
+!theme plain
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam dpi 150
+skinparam shadowing false
+skinparam sequenceArrowThickness 1.2
+skinparam sequenceLifeLineBorderColor #98A2B3
+skinparam sequenceParticipantBackgroundColor #E8EEFC
+skinparam sequenceParticipantBorderColor #2554C7
+skinparam sequenceGroupBackgroundColor #F8FAFF
+skinparam sequenceGroupBorderColor #2554C7
+skinparam ArrowColor #344054
+autonumber
+
+participant "Order Service" as OS
+participant "Courier Service" as CS
+database "courier_db" as DB
+participant "Maps API" as MS
+participant "Outbox\nScheduler" as OB
+
+OS -> CS : POST /webhooks/order-ready
+CS -> DB : проверка eventId в processed_events
+alt Событие уже обработано
+  CS --> OS : 200 OK, duplicate = true
+else Новое событие
+  CS -> DB : транзакция: доставка + processed_events
+  CS -> MS : маршрут «ресторан → клиент»
+  MS --> CS : расстояние и время
+  CS -> DB : свободные курьеры
+  CS -> MS : матрица «курьер → ресторан»
+  MS --> CS : расстояния
+  CS -> DB : назначение курьера + CourierAssigned в outbox
+  CS --> OS : 200 OK, deliveryId, статус
+  OB -> DB : выборка PENDING / FAILED
+  OB -> OS : webhook CourierAssigned
+  OS --> OB : 200 OK
+  OB -> DB : статус SENT
+end
+@enduml

@@ -1,0 +1,38 @@
+﻿@startuml 03-er-events
+!theme plain
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam dpi 150
+skinparam shadowing false
+skinparam linetype ortho
+skinparam ArrowColor #475467
+skinparam entityBackgroundColor #F3EEFC
+skinparam entityBorderColor #6941C6
+hide circle
+left to right direction
+
+entity "outbox_events" as outbox {
+  * event_id : UUID <<PK>>
+  --
+  * event_type : VARCHAR(40)
+  * order_id : UUID
+  * delivery_id : UUID
+  * payload : JSON
+  * status : VARCHAR(20)
+  * attempts : INTEGER
+  next_retry_at : TIMESTAMP
+  sent_at : TIMESTAMP
+  last_error : VARCHAR(500)
+  * created_at : TIMESTAMP
+}
+
+entity "processed_events" as processed {
+  * event_id : UUID <<PK>>
+  --
+  * event_type : VARCHAR(40)
+  order_id : UUID
+  * processed_at : TIMESTAMP
+}
+
+outbox ..> processed
+@enduml

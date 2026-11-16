@@ -1,0 +1,118 @@
+'use strict';
+
+const { Op } = require('sequelize');
+const { Delivery, Courier } = require('../db/models');
+const { DeliveryStatus, ACTIVE_DELIVERY_STATUSES } = require('../domain/enums');
+
+const COURIER_INCLUDE = {
+  model: Courier,
+  as: 'courier',
+  attributes: ['id', 'name', 'phone', 'status'],
+  required: false,
+};
+
+/** Доступ к данным доставок. */
+const deliveryRepository = {
+  findById(id, options = {}) {
+    return Delivery.findByPk(id, { include: [COURIER_INCLUDE], ...options });
+  },
+
+  findByIdForUpdate(id, transaction) {
+    return Delivery.findByPk(id, {
+      include: [COURIER_INCLUDE],
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+  },
+
+  findByOrderId(orderId, options = {}) {
+    return Delivery.findOne({
+      where: { orderId },
+      include: [COURIER_INCLUDE],
+      ...options,
+    });
+  },
+
+  findByOrderIdForUpdate(orderId, transaction) {
+    return Delivery.findOne({
+      where: { orderId },
+      include: [COURIER_INCLUDE],
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+  },
+
+  create(data, options = {}) {
+    return Delivery.create(data, options);
+  },
+
+  /** Доставки без курьера — доступны всем курьерам на смене. */
+  async listAvailable({ limit, offset }) {
+    const { rows, count } = await Delivery.findAndCountAll({
+      where: { status: DeliveryStatus.SEARCHING_COURIER },
+      order: [['createdAt', 'ASC']],
+      limit,
+      offset,
+    });
+    return { items: rows, total: count };
+  },
+
+  findCurrentForCourier(courierId, options = {}) {
+    return Delivery.findOne({
+      where: {
+        courierId,
+        status: { [Op.in]: ACTIVE_DELIVERY_STATUSES },
+      },
+      include: [COURIER_INCLUDE],
+      order: [['createdAt', 'DESC']],
+      ...options,
+    });
+  },
+
+  async listForCourier(courierId, { limit, offset, status }) {
+    const where = { courierId };
+    if (status) where.status = status;
+    const { rows, count } = await Delivery.findAndCountAll({
+      where,
+      include: [COURIER_INCLUDE],
+      order: [['createdAt', 'DESC']],
+      limit,
+      offset,
+    });
+    return { items: rows, total: count };
+  },
+
+  /** Доставки, у которых истёк срок поиска курьера. */
+  listExpiredSearch(now) {
+    return Delivery.findAll({
+      where: {
+        status: DeliveryStatus.SEARCHING_COURIER,
+        searchDeadlineAt: { [Op.lte]: now },
+      },
+    });
+  },
+
+  /** Доставки в поиске курьера (для повторного подбора). */
+  listSearching() {
+    return Delivery.findAll({
+      where: { status: DeliveryStatus.SEARCHING_COURIER },
+      order: [['createdAt', 'ASC']],
+    });
+  },
+
+  /** Служебный список всех доставок (для мониторинга и отладки). */
+  async listAll({ limit, offset, status }) {
+    const where = {};
+    if (status) where.status = status;
+    const { rows, count } = await Delivery.findAndCountAll({
+      where,
+      include: [COURIER_INCLUDE],
+      order: [['createdAt', 'DESC']],
+      limit,
+      offset,
+    });
+    return { items: rows, total: count };
+  },
+};
+
+module.exports = deliveryRepository;

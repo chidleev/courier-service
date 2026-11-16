@@ -1,0 +1,662 @@
+{
+  "info": {
+    "name": "Courier Service API",
+    "description": "Коллекция запросов к микросервису Courier Service системы FoodDelivery.\n\nПорядок проверки:\n1. Health — сервис отвечает.\n2. Auth → Login — переменная courierToken заполняется автоматически (демо-курьер +79001000001 / Courier123!).\n3. Courier → статус AVAILABLE и координаты.\n4. Webhooks → OrderReady (создаёт доставку, переменная deliveryId заполняется автоматически).\n5. Delivery → accept, pickup, start, complete.\n6. Service → outbox: события должны быть SENT.\n\nПеременная serviceToken должна совпадать с SERVICE_TOKEN из .env сервиса.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "serviceToken", "value": "dev-service-token-change-me" },
+    { "key": "courierPhone", "value": "+79001000001" },
+    { "key": "courierPassword", "value": "Courier123!" },
+    { "key": "courierToken", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "deliveryId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Health",
+      "item": [
+        {
+          "name": "Проверка работоспособности",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('База данных доступна', () => pm.expect(pm.response.json().database).to.eql('up'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Auth",
+      "item": [
+        {
+          "name": "Регистрация курьера",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Новый Курьер\",\n  \"phone\": \"+79005550123\",\n  \"password\": \"Secret123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Статус OFFLINE', () => pm.expect(pm.response.json().courier.status).to.eql('OFFLINE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вход курьера",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{courierPhone}}\",\n  \"password\": \"{{courierPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('courierToken', body.token);",
+                  "pm.test('Получен JWT', () => pm.expect(body.token).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вход с неверным паролем (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{courierPhone}}\",\n  \"password\": \"wrong-password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test('Код UNAUTHORIZED', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHORIZED'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Courier",
+      "item": [
+        {
+          "name": "Профиль курьера",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{courierToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "me"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Выйти на смену",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{courierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"AVAILABLE\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/me/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "me", "status"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Статус AVAILABLE', () => pm.expect(pm.response.json().status).to.eql('AVAILABLE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Обновить координаты",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{courierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 47.2205,\n  \"longitude\": 38.9212\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/me/location",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "me", "location"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Координаты сохранены', () => pm.expect(pm.response.json().location.latitude).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Недопустимые координаты (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{courierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 120,\n  \"longitude\": 38.9212\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/me/location",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "me", "location"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('400 Bad Request', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04. Webhooks (Order Service)",
+      "item": [
+        {
+          "name": "OrderReady — создать доставку",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-Service-Token", "value": "{{serviceToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{$guid}}\",\n  \"eventType\": \"OrderReady\",\n  \"occurredAt\": \"{{$isoTimestamp}}\",\n  \"payload\": {\n    \"orderId\": \"{{$guid}}\",\n    \"pickupAddress\": \"ул. Петровская, 99\",\n    \"pickupLatitude\": 47.2201,\n    \"pickupLongitude\": 38.921,\n    \"deliveryAddress\": \"ул. Дзержинского, 165\",\n    \"deliveryLatitude\": 47.2043,\n    \"deliveryLongitude\": 38.9321\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/order-ready",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "webhooks", "order-ready"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('deliveryId', body.deliveryId);",
+                  "pm.collectionVariables.set('orderId', body.orderId);",
+                  "pm.test('Доставка создана', () => pm.expect(body.created).to.eql(true));",
+                  "pm.test('Курьер назначен', () => pm.expect(['COURIER_ASSIGNED', 'SEARCHING_COURIER']).to.include(body.status));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OrderReady повторно (идемпотентность)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-Service-Token", "value": "{{serviceToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{$guid}}\",\n  \"eventType\": \"OrderReady\",\n  \"occurredAt\": \"{{$isoTimestamp}}\",\n  \"payload\": {\n    \"orderId\": \"{{orderId}}\",\n    \"pickupAddress\": \"ул. Петровская, 99\",\n    \"pickupLatitude\": 47.2201,\n    \"pickupLongitude\": 38.921,\n    \"deliveryAddress\": \"ул. Дзержинского, 165\",\n    \"deliveryLatitude\": 47.2043,\n    \"deliveryLongitude\": 38.9321\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/order-ready",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "webhooks", "order-ready"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Вторая доставка не создана', () => pm.expect(pm.response.json().duplicate).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OrderReady без токена (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{$guid}}\",\n  \"eventType\": \"OrderReady\",\n  \"occurredAt\": \"{{$isoTimestamp}}\",\n  \"payload\": {}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/order-ready",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "webhooks", "order-ready"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OrderCancelled — отменить доставку",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-Service-Token", "value": "{{serviceToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{$guid}}\",\n  \"eventType\": \"OrderCancelled\",\n  \"occurredAt\": \"{{$isoTimestamp}}\",\n  \"payload\": {\n    \"orderId\": \"{{orderId}}\",\n    \"reason\": \"Клиент отменил заказ\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/order-cancelled",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "webhooks", "order-cancelled"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Доставка отменена', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. Delivery",
+      "item": [
+        {
+          "name": "Доступные доставки",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{courierToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deliveries/available",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "deliveries", "available"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Текущая доставка",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{courierToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deliveries/current",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "deliveries", "current"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 или 204', () => pm.expect([200, 204]).to.include(pm.response.code));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Просмотр доставки",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{courierToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deliveries/{{deliveryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "deliveries", "{{deliveryId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Принять доставку",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{courierToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deliveries/{{deliveryId}}/accept",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "deliveries", "{{deliveryId}}", "accept"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Статус COURIER_ASSIGNED', () => pm.expect(pm.response.json().status).to.eql('COURIER_ASSIGNED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Заказ получен",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{courierToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deliveries/{{deliveryId}}/pickup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "deliveries", "{{deliveryId}}", "pickup"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Статус PICKED_UP', () => pm.expect(pm.response.json().status).to.eql('PICKED_UP'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Начать доставку",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{courierToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deliveries/{{deliveryId}}/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "deliveries", "{{deliveryId}}", "start"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Статус DELIVERING', () => pm.expect(pm.response.json().status).to.eql('DELIVERING'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Завершить доставку",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{courierToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deliveries/{{deliveryId}}/complete",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "deliveries", "{{deliveryId}}", "complete"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Статус COMPLETED', () => pm.expect(pm.response.json().status).to.eql('COMPLETED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Начать доставку до получения заказа (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{courierToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deliveries/{{deliveryId}}/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "deliveries", "{{deliveryId}}", "start"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Код STATUS_TRANSITION_NOT_ALLOWED', () => pm.expect(pm.response.json().error.code).to.eql('STATUS_TRANSITION_NOT_ALLOWED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отменить доставку курьером",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{courierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Поломка транспорта\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deliveries/{{deliveryId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "deliveries", "{{deliveryId}}", "cancel"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 или 409', () => pm.expect([200, 409]).to.include(pm.response.code));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06. Service",
+      "item": [
+        {
+          "name": "Журнал outbox",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Service-Token", "value": "{{serviceToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/service/outbox?limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "service", "outbox"],
+              "query": [{ "key": "limit", "value": "20" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Есть записи журнала', () => pm.expect(pm.response.json().total).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Все доставки",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Service-Token", "value": "{{serviceToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/service/deliveries",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "service", "deliveries"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Курьеры по статусам",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Service-Token", "value": "{{serviceToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/service/couriers/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "service", "couriers", "stats"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

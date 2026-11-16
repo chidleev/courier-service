@@ -1,0 +1,37 @@
+﻿@startuml 04-delivery-states
+!theme plain
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam dpi 150
+skinparam shadowing false
+skinparam ArrowColor #475467
+skinparam ArrowFontColor #344054
+skinparam ArrowFontSize 11
+skinparam state {
+  BackgroundColor #EEF4FF
+  BorderColor #2554C7
+}
+skinparam stateStartColor #157F3D
+skinparam stateEndColor #157F3D
+
+state "SEARCHING_COURIER\nпоиск курьера" as SEARCHING
+state "COURIER_ASSIGNED\nкурьер назначен" as ASSIGNED
+state "PICKED_UP\nзаказ получен" as PICKED
+state "DELIVERING\nдоставляется" as DELIVERING
+state "COMPLETED\nзавершена" as COMPLETED
+state "CANCELLED\nотменена" as CANCELLED
+
+[*] --> SEARCHING : OrderReady
+SEARCHING -right-> ASSIGNED : найден курьер
+ASSIGNED -right-> PICKED : получен заказ
+PICKED -right-> DELIVERING : начало движения
+DELIVERING -right-> COMPLETED : передан клиенту
+
+SEARCHING -down-> CANCELLED : таймаут / OrderCancelled
+ASSIGNED -down-> CANCELLED : отмена курьером / OrderCancelled
+PICKED -down-> CANCELLED : отмена курьером
+DELIVERING -down-> CANCELLED : отмена курьером
+
+COMPLETED -down-> [*]
+CANCELLED -down-> [*]
+@enduml
