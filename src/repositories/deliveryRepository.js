@@ -46,7 +46,7 @@ const deliveryRepository = {
     return Delivery.create(data, options);
   },
 
-  /** Доставки без курьера — доступны всем курьерам на смене. */
+  /** Доставки без курьера – доступны всем курьерам на смене. */
   async listAvailable({ limit, offset }) {
     const { rows, count } = await Delivery.findAndCountAll({
       where: { status: DeliveryStatus.SEARCHING_COURIER },

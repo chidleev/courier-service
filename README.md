@@ -134,19 +134,19 @@ powershell -ExecutionPolicy Bypass -File scripts/render-diagrams.ps1
 | `APP_BASE_URL` | Публичный адрес сервиса | `http://localhost:3000` |
 | `DATABASE_DIALECT` | `sqlite` или `postgres` | `sqlite` |
 | `DATABASE_STORAGE` | Путь к файлу SQLite | `./data/courier.sqlite` |
-| `DATABASE_URL` | Строка подключения PostgreSQL | — |
+| `DATABASE_URL` | Строка подключения PostgreSQL | – |
 | `JWT_SECRET` | Секрет подписи токенов курьеров | только для dev |
 | `JWT_EXPIRES_IN` | Время жизни токена | `12h` |
 | `SERVICE_TOKEN` | Межсервисный токен Order Service | только для dev |
 | `ORDER_SERVICE_WEBHOOK_URL` | Куда отправлять события доставки | `http://localhost:4000/webhooks/courier` |
 | `MAPS_PROVIDER` | `mock` или `ors` | `mock` |
-| `ORS_API_KEY` | Ключ openrouteservice | — |
+| `ORS_API_KEY` | Ключ openrouteservice | – |
 | `SEARCH_TIMEOUT_MS` | Время поиска курьера до отмены | `180000` |
 | `SCHEDULER_ENABLED` | Включить фоновые задачи | `true` |
 
 ## API
 
-Базовый префикс — `/api/v1`. Полная спецификация: `docs/openapi.json` и Swagger UI `/api-docs`.
+Базовый префикс – `/api/v1`. Полная спецификация: `docs/openapi.json` и Swagger UI `/api-docs`.
 
 ### Аутентификация (`/auth`)
 
@@ -213,9 +213,9 @@ SEARCHING_COURIER → COURIER_ASSIGNED → PICKED_UP → DELIVERING → COMPLETE
         └──────────────────┴───────────────┴────────────┴──→ CANCELLED
 ```
 
-- `COMPLETED` и `CANCELLED` — конечные состояния.
+- `COMPLETED` и `CANCELLED` – конечные состояния.
 - Пропустить этап нельзя: например, `/start` до `/pickup` возвращает `409`.
-- При назначении курьер переходит в `BUSY`, после завершения или отмены — в `AVAILABLE`.
+- При назначении курьер переходит в `BUSY`, после завершения или отмены – в `AVAILABLE`.
 - Если курьер не найден за `SEARCH_TIMEOUT_MS`, доставка отменяется планировщиком.
 
 ## Интеграция с Order Service
@@ -237,20 +237,20 @@ SEARCHING_COURIER → COURIER_ASSIGNED → PICKED_UP → DELIVERING → COMPLETE
 
 Надёжность:
 
-- **outbox_events** — событие сохраняется в одной транзакции с изменением доставки.
+- **outbox_events** – событие сохраняется в одной транзакции с изменением доставки.
   Планировщик отправляет записи `PENDING`/`FAILED` с экспоненциальной задержкой;
   статус `SENT` ставится только после ответа 2xx.
-- **processed_events** — идентификатор входящего события. Повторный webhook с тем же
+- **processed_events** – идентификатор входящего события. Повторный webhook с тем же
   `eventId` или `orderId` не создаёт вторую доставку и не меняет состояние повторно.
 - Отмена по команде Order Service не порождает обратное событие `DeliveryCancelled`,
   чтобы не дублировать команду.
 
 ## Картографический сервис
 
-`MAPS_PROVIDER=mock` — локальный расчёт по формуле гаверсинуса с коэффициентом
+`MAPS_PROVIDER=mock` – локальный расчёт по формуле гаверсинуса с коэффициентом
 дорожной сети 1,3 и средней скоростью 25 км/ч. Режим по умолчанию, не требует ключа.
 
-`MAPS_PROVIDER=ors` — openrouteservice: `/v2/directions` для маршрута и `/v2/matrix`
+`MAPS_PROVIDER=ors` – openrouteservice: `/v2/directions` для маршрута и `/v2/matrix`
 для сравнения расстояний от свободных курьеров до ресторана. Требует `ORS_API_KEY`.
 
 Если картографический сервис недоступен, доставка сохраняется в `SEARCHING_COURIER`,
@@ -269,8 +269,8 @@ npm run test:coverage     # отчёт о покрытии
 
 ## Развёртывание
 
-Локально — команды из раздела «Быстрый старт».
-На Serv00 — пошаговая инструкция: [`docs/deploy-serv00.md`](docs/deploy-serv00.md).
+Локально – команды из раздела «Быстрый старт».
+На Serv00 – пошаговая инструкция: [`docs/deploy-serv00.md`](docs/deploy-serv00.md).
 
 - API: `https://<домен>` (заполняется после развёртывания)
 - Документация: `https://<домен>/api-docs`
@@ -285,6 +285,6 @@ openspec list              # активные изменения
 openspec validate --all    # проверка спецификаций
 ```
 
-- `openspec/project.md` — контекст проекта и соглашения.
-- `openspec/specs/` — актуальные требования.
-- `openspec/changes/` — предложения изменений (proposal, design, tasks, delta-specs).
+- `openspec/project.md` – контекст проекта и соглашения.
+- `openspec/specs/` – актуальные требования.
+- `openspec/changes/` – предложения изменений (proposal, design, tasks, delta-specs).

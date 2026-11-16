@@ -70,7 +70,7 @@ const HTML = `<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Тестовый стенд Order Service — Courier Service</title>
+<title>Тестовый стенд Order Service – Courier Service</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root {

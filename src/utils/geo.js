@@ -22,7 +22,7 @@ function haversineMeters(origin, destination) {
 
 /**
  * Оценка времени в пути для mock-режима картографического сервиса.
- * distanceMeters — расстояние по дорогам, speedKmh — средняя скорость.
+ * distanceMeters – расстояние по дорогам, speedKmh – средняя скорость.
  */
 function estimateDurationSeconds(distanceMeters, speedKmh) {
   const metersPerSecond = (speedKmh * 1000) / 3600;

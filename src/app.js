@@ -70,7 +70,7 @@ app.use(
   '/api-docs',
   swaggerUi.serve,
   swaggerUi.setup(swaggerSpec, {
-    customSiteTitle: 'Courier Service API — документация',
+    customSiteTitle: 'Courier Service API – документация',
     swaggerOptions: {
       persistAuthorization: true,
       displayRequestDuration: true,

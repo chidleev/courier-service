@@ -53,7 +53,7 @@ async function assignNearestCourier(delivery) {
   await calculateRoute(delivery);
 
   if (!delivery.routeDurationSeconds) {
-    // Без маршрута нельзя оценить время доставки — ждём следующей попытки.
+    // Без маршрута нельзя оценить время доставки – ждём следующей попытки.
     return null;
   }
 

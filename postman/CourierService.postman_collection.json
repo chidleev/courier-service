@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Courier Service API",
-    "description": "Коллекция запросов к микросервису Courier Service системы FoodDelivery.\n\nПорядок проверки:\n1. Health — сервис отвечает.\n2. Auth → Login — переменная courierToken заполняется автоматически (демо-курьер +79001000001 / Courier123!).\n3. Courier → статус AVAILABLE и координаты.\n4. Webhooks → OrderReady (создаёт доставку, переменная deliveryId заполняется автоматически).\n5. Delivery → accept, pickup, start, complete.\n6. Service → outbox: события должны быть SENT.\n\nПеременная serviceToken должна совпадать с SERVICE_TOKEN из .env сервиса.",
+    "description": "Коллекция запросов к микросервису Courier Service системы FoodDelivery.\n\nПорядок проверки:\n1. Health – сервис отвечает.\n2. Auth → Login – переменная courierToken заполняется автоматически (демо-курьер +79001000001 / Courier123!).\n3. Courier → статус AVAILABLE и координаты.\n4. Webhooks → OrderReady (создаёт доставку, переменная deliveryId заполняется автоматически).\n5. Delivery → accept, pickup, start, complete.\n6. Service → outbox: события должны быть SENT.\n\nПеременная serviceToken должна совпадать с SERVICE_TOKEN из .env сервиса.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -247,7 +247,7 @@
       "name": "04. Webhooks (Order Service)",
       "item": [
         {
-          "name": "OrderReady — создать доставку",
+          "name": "OrderReady – создать доставку",
           "request": {
             "method": "POST",
             "header": [
@@ -338,7 +338,7 @@
           ]
         },
         {
-          "name": "OrderCancelled — отменить доставку",
+          "name": "OrderCancelled – отменить доставку",
           "request": {
             "method": "POST",
             "header": [

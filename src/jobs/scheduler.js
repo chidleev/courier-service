@@ -64,7 +64,7 @@ function startScheduler() {
   );
   timers.forEach((timer) => timer.unref());
 
-  // Первый запуск — сразу после старта, чтобы не ждать интервал.
+  // Первый запуск – сразу после старта, чтобы не ждать интервал.
   setImmediate(() => {
     dispatchOutbox();
     retryAssignments();

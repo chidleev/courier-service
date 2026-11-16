@@ -4,8 +4,8 @@
 **PostgreSQL** в панели хостинга, обновление кода из GitHub по SSH.
 
 > Важно: на Serv00 Node.js-приложение запускается не как отдельный процесс на порту,
-> а через Phusion Passenger. Каталог приложения — `~/domains/DOMAIN/public_nodejs`,
-> точка входа — `app.js`, а Passenger сам подставляет сокет в `process.env.PORT`.
+> а через Phusion Passenger. Каталог приложения – `~/domains/DOMAIN/public_nodejs`,
+> точка входа – `app.js`, а Passenger сам подставляет сокет в `process.env.PORT`.
 > Поэтому в коде используется `app.listen(process.env.PORT)`.
 
 ## 1. Подготовка аккаунта
@@ -75,7 +75,7 @@ devil pgsql list                  # проверить список баз и п
 postgres://ИМЯ_БАЗЫ:ПАРОЛЬ@pgsqlX.serv00.com:5432/ИМЯ_БАЗЫ
 ```
 
-`X` — номер сервера: `s0` → `pgsql0.serv00.com`, `s1` → `pgsql1.serv00.com`.
+`X` – номер сервера: `s0` → `pgsql0.serv00.com`, `s1` → `pgsql1.serv00.com`.
 
 ## 5. Переменные окружения
 
