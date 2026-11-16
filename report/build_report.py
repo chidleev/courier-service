@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """Сборка отчёта по практической работе №3 (Courier Service)."""
 import sys
@@ -932,7 +932,7 @@ def build():
         "Всего выполнено 8 наборов и 52 теста; все проходят (рисунок 8). Состав проверок "
         "приведён в таблице 11.",
     )
-    rb.add_figure(doc, FIG / "10-jest-results.png", "Результаты выполнения тестов Jest", width_cm=13.5)
+    rb.add_figure(doc, FIG / "10-jest-results.png", "Результаты выполнения тестов Jest", width_cm=9.5)
 
     rb.add_table_caption(doc, "Состав автоматических тестов")
     rb.add_table(
@@ -960,6 +960,7 @@ def build():
         "и окружение Local.postman_environment.json. Коллекция состоит из шести папок и повторяет "
         "порядок проверки: Health, Auth, Courier, Webhooks, Delivery, Service. Переменные baseUrl, "
         "serviceToken, courierPhone и courierPassword задаются в окружении.",
+        align=WD_ALIGN_PARAGRAPH.LEFT,
     )
     rb.add_para(
         doc,
