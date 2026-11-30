@@ -118,7 +118,6 @@ courier-service/
 ├── tests/                       # Jest + Supertest
 ├── postman/                     # коллекция и окружение Postman
 ├── docs/                        # инструкции, OpenAPI, диаграммы PlantUML
-├── report/                      # отчёт по практической работе и рисунки
 └── openspec/                    # спецификация и изменения (spec-driven development)
 ```
 
