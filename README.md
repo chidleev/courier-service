@@ -15,6 +15,15 @@ Order Service, подбор ближайшего свободного курье
 - Хостинг: **Serv00** (Phusion Passenger)
 - Проектная спецификация: **OpenSpec** (`openspec/`)
 
+## Демонстрационный стенд
+
+- API: <https://courier-service.dielve.serv00.net>
+- Swagger UI: <https://courier-service.dielve.serv00.net/api-docs>
+- Репозиторий: <https://github.com/chidleev/courier-service>
+
+Стенд развёрнут на Serv00: Node.js 22 через Phusion Passenger, PostgreSQL, HTTPS
+Let's Encrypt. Инструкция по развёртыванию – в `docs/deploy-serv00.md`.
+
 ## Содержание
 
 1. [Быстрый старт](#быстрый-старт)
