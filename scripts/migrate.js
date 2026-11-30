@@ -27,7 +27,9 @@ async function ensureMetaTable(queryInterface) {
 }
 
 async function appliedMigrations() {
-  const rows = await sequelize.query(`SELECT name FROM ${META_TABLE}`, {
+  // В PostgreSQL незакавыченный идентификатор приводится к нижнему регистру,
+  // поэтому таблица SequelizeMeta должна указываться в кавычках.
+  const rows = await sequelize.query(`SELECT name FROM "${META_TABLE}"`, {
     type: Sequelize.QueryTypes.SELECT,
   });
   return new Set(rows.map((row) => row.name));
@@ -55,7 +57,7 @@ async function main() {
     const migration = require(path.join(MIGRATIONS_DIR, file));
     logger.info('Применение миграции', { file });
     await migration.up(queryInterface, Sequelize);
-    await sequelize.query(`INSERT INTO ${META_TABLE} (name) VALUES (:name)`, {
+    await sequelize.query(`INSERT INTO "${META_TABLE}" (name) VALUES (:name)`, {
       replacements: { name: file },
     });
     executed += 1;
