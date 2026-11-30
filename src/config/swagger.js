@@ -21,10 +21,23 @@ const options = {
         '',
         'Авторизация курьера – JWT (кнопка Authorize, схема bearerAuth).',
         'Webhook-запросы Order Service защищены межсервисным токеном (X-Service-Token).',
+        '',
+        'Целевая аудитория: курьеры (мобильное приложение), Order Service (webhook-интеграция),',
+        'администраторы и разработчики, сопровождающие сервис.',
+        '',
+        'Подробное описание сервиса: https://github.com/chidleev/courier-service/blob/master/docs/service-description.md',
       ].join('\n'),
+    },
+    externalDocs: {
+      description: 'Описание сервиса, архитектура и инструкция по развёртыванию',
+      url: 'https://github.com/chidleev/courier-service/blob/master/docs/service-description.md',
     },
     servers: [
       { url: '/', description: 'Текущий хост' },
+      {
+        url: 'https://courier-service.dielve.serv00.net',
+        description: 'Демонстрационный стенд на Serv00',
+      },
       { url: 'http://localhost:3000', description: 'Локальная разработка' },
     ],
     tags: [

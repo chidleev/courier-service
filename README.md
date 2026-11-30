@@ -14,6 +14,7 @@ Order Service, подбор ближайшего свободного курье
 - Документация: **OpenAPI 3.0 + Swagger UI** (`/api-docs`)
 - Хостинг: **Serv00** (Phusion Passenger)
 - Проектная спецификация: **OpenSpec** (`openspec/`)
+- Описание сервиса: [`docs/service-description.md`](docs/service-description.md)
 
 ## Демонстрационный стенд
 

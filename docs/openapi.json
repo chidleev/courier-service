@@ -3,12 +3,20 @@
   "info": {
     "title": "Courier Service API",
     "version": "1.0.0",
-    "description": "Микросервис Courier Service системы FoodDelivery.\n\nСервис управляет курьерами и доставками: регистрирует курьеров, хранит их статус\nи местоположение, создаёт доставки по webhook-запросам Order Service, подбирает\nближайшего свободного курьера, рассчитывает маршрут через картографический сервис\nи фиксирует этапы выполнения доставки.\n\nАвторизация курьера – JWT (кнопка Authorize, схема bearerAuth).\nWebhook-запросы Order Service защищены межсервисным токеном (X-Service-Token)."
+    "description": "Микросервис Courier Service системы FoodDelivery.\n\nСервис управляет курьерами и доставками: регистрирует курьеров, хранит их статус\nи местоположение, создаёт доставки по webhook-запросам Order Service, подбирает\nближайшего свободного курьера, рассчитывает маршрут через картографический сервис\nи фиксирует этапы выполнения доставки.\n\nАвторизация курьера – JWT (кнопка Authorize, схема bearerAuth).\nWebhook-запросы Order Service защищены межсервисным токеном (X-Service-Token).\n\nЦелевая аудитория: курьеры (мобильное приложение), Order Service (webhook-интеграция),\nадминистраторы и разработчики, сопровождающие сервис.\n\nПодробное описание сервиса: https://github.com/chidleev/courier-service/blob/master/docs/service-description.md"
+  },
+  "externalDocs": {
+    "description": "Описание сервиса, архитектура и инструкция по развёртыванию",
+    "url": "https://github.com/chidleev/courier-service/blob/master/docs/service-description.md"
   },
   "servers": [
     {
       "url": "/",
       "description": "Текущий хост"
+    },
+    {
+      "url": "https://courier-service.dielve.serv00.net",
+      "description": "Демонстрационный стенд на Serv00"
     },
     {
       "url": "http://localhost:3000",
