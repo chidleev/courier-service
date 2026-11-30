@@ -21,7 +21,9 @@ const deliveryRepository = {
     return Delivery.findByPk(id, {
       include: [COURIER_INCLUDE],
       transaction,
-      lock: transaction.LOCK.UPDATE,
+      // В PostgreSQL FOR UPDATE нельзя применить к nullable-стороне LEFT JOIN,
+      // поэтому блокировка ограничивается таблицей deliveries.
+      lock: { level: transaction.LOCK.UPDATE, of: Delivery },
     });
   },
 
@@ -38,7 +40,9 @@ const deliveryRepository = {
       where: { orderId },
       include: [COURIER_INCLUDE],
       transaction,
-      lock: transaction.LOCK.UPDATE,
+      // Блокировка только строки deliveries, иначе PostgreSQL отвергает
+      // FOR UPDATE для LEFT JOIN с couriers.
+      lock: { level: transaction.LOCK.UPDATE, of: Delivery },
     });
   },
 
