@@ -18,12 +18,16 @@ Order Service, подбор ближайшего свободного курье
 
 ## Демонстрационный стенд
 
-- API: <https://courier-service.dielve.serv00.net>
+- API Courier Service: <https://courier-service.dielve.serv00.net>
 - Swagger UI: <https://courier-service.dielve.serv00.net/api-docs>
+- Веб-платформа: <https://courier-platform.dielve.serv00.net>
 - Репозиторий: <https://github.com/chidleev/courier-service>
 
 Стенд развёрнут на Serv00: Node.js 22 через Phusion Passenger, PostgreSQL, HTTPS
-Let's Encrypt. Инструкция по развёртыванию – в `docs/deploy-serv00.md`.
+Let's Encrypt. Клиентское приложение – статические HTML/CSS/JS. Партнёрский
+Order Service размещается отдельно; его адрес задаётся в
+`platform-frontend/config.js`. Инструкция по развёртыванию – в
+`docs/deploy-serv00.md`.
 
 ## Содержание
 
@@ -74,6 +78,22 @@ node scripts/demo-scenario.js
 Тестовый стенд `http://localhost:4000` позволяет отправить `OrderReady` и `OrderCancelled`,
 выполнить действия курьера и увидеть журнал полученных webhook-событий.
 
+## Веб-платформа
+
+Каталог `platform-frontend/` содержит статическое клиентское приложение: HTML, CSS и
+JavaScript без сборки. Интерфейс создаёт заказ в партнёрском Order Service, показывает
+этапы доставки, выполняет действия курьера и выводит события интеграции.
+
+Второй сервис – внешний партнёрский API, который размещается отдельно и не входит
+в этот репозиторий. Платформа создаёт в нём заказ, получает событие `OrderReady`
+для Courier Service и отображает обратные события доставки. Адрес API задаётся
+в `platform-frontend/config.js`.
+
+- платформа: <https://courier-platform.dielve.serv00.net>
+- адрес партнёрского API задаётся в `platform-frontend/config.js`
+- локальный запуск интерфейса: открыть `platform-frontend/index.html` или
+  `python -m http.server 8080` в каталоге `platform-frontend`
+
 ## Структура проекта
 
 ```text
@@ -111,6 +131,7 @@ courier-service/
 │   ├── validators/              # Joi-схемы
 │   ├── jobs/scheduler.js        # outbox, повторный подбор, таймауты поиска
 │   └── utils/
+├── platform-frontend/           # статический клиент веб-платформы
 ├── tools/mock-order-service.js  # тестовый стенд Order Service
 ├── scripts/
 │   ├── migrate.js               # миграции на хостинге без sequelize-cli
