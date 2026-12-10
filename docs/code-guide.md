@@ -44,7 +44,6 @@ HTTP-запрос
 | Joi-схемы | `src/validators/*.js` |
 | Тесты | `tests/*.test.js`, `tests/helpers/` |
 | Клиент курьера | `courier-frontend/js/` |
-| Стенд Order Service | `tools/mock-order-service.js` |
 
 ## 3. Две независимые авторизации
 
@@ -168,7 +167,6 @@ npm test                  # все тесты, включая миграции
 npm run test:coverage     # покрытие
 npm run swagger:export    # обновить docs/openapi.json
 npm run db:reset          # локально: откатить, накатить миграции и сиды
-node scripts/demo-scenario.js   # сквозной сценарий с mock:order
 ```
 
 Перед сдачей полезно поднять сервис и пройти Swagger UI: `/api-docs`.

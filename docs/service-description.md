@@ -163,8 +163,8 @@ npm start
 - health-check: <http://localhost:3000/health>
 
 Демонстрационные курьеры: телефоны `+79001000001` … `+79001000003`, пароль
-`Courier123!`. Для проверки webhook используется `npm run mock:order` и
-`node scripts/demo-scenario.js`.
+`Courier123!`. Для проверки webhook используется тестовый стенд Order Service;
+адрес задаётся переменной `ORDER_SERVICE_WEBHOOK_URL`.
 
 ### 6.2. Развёртывание на Serv00
 

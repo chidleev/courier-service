@@ -60,18 +60,8 @@ Swagger UI: <http://localhost:3000/api-docs>
 Демонстрационные курьеры (сид): телефоны `+79001000001` … `+79001000003`,
 пароль `Courier123!`, статус `AVAILABLE`, координаты Таганрога.
 
-Для проверки интеграции нужен эмулятор Order Service:
-
-```bash
-# в отдельном терминале
-npm run mock:order            # http://localhost:4000
-
-# сквозной сценарий без ручных действий
-node scripts/demo-scenario.js
-```
-
-Тестовый стенд `http://localhost:4000` позволяет отправить `OrderReady` и `OrderCancelled`,
-выполнить действия курьера и увидеть журнал полученных webhook-событий.
+Для проверки интеграции используется тестовый стенд Order Service; адрес
+приёмника исходящих событий задаётся переменной `ORDER_SERVICE_WEBHOOK_URL`.
 
 ## Веб-интерфейс курьера
 
@@ -125,11 +115,9 @@ courier-service/
 │   ├── jobs/scheduler.js        # outbox, повторный подбор, таймауты поиска
 │   └── utils/
 ├── courier-frontend/            # клиент курьера: смена, доставки, карта, история
-├── tools/mock-order-service.js  # тестовый стенд Order Service
 ├── scripts/
 │   ├── migrate.js               # миграции на хостинге без sequelize-cli
-│   ├── export-openapi.js        # экспорт OpenAPI в docs/openapi.json
-│   └── demo-scenario.js         # сквозная проверка интеграции
+│   └── export-openapi.js        # экспорт OpenAPI в docs/openapi.json
 ├── tests/                       # Jest + Supertest
 ├── postman/                     # коллекция и окружение Postman
 └── docs/                        # инструкции, OpenAPI, диаграммы PlantUML
