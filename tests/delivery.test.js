@@ -1,5 +1,9 @@
 'use strict';
 
+/**
+ * Интеграционные тесты доставки: создание по OrderReady, назначение курьера,
+ * этапы жизненного цикла, отмена и идемпотентность webhook.
+ */
 const request = require('supertest');
 const app = require('../src/app');
 const { createCourier, orderReadyEvent, orderCancelledEvent } = require('./helpers/factories');
@@ -102,8 +106,7 @@ describe('Создание доставки по webhook OrderReady', () => {
   });
 
   it('возвращает доставку в списке доступных', async () => {
-    const { createCourier: create } = require('./helpers/factories');
-    const { courier, password } = await create();
+    const { courier, password } = await createCourier();
     await courier.update({ status: CourierStatus.OFFLINE });
 
     const event = orderReadyEvent();
@@ -286,6 +289,23 @@ describe('Отмена доставки по событию OrderCancelled', () 
     expect(response.body).toMatchObject({
       status: 'DELIVERY_NOT_FOUND',
       cancelled: false,
+    });
+  });
+
+  it('не подтверждает отмену уже завершённой доставки', async () => {
+    const { deliveryId, orderId } = await assignedDelivery();
+    await Delivery.update(
+      { status: DeliveryStatus.COMPLETED },
+      { where: { id: deliveryId } }
+    );
+
+    const response = await sendOrderCancelled(orderCancelledEvent(orderId)).expect(200);
+
+    expect(response.body).toMatchObject({
+      deliveryId,
+      status: DeliveryStatus.COMPLETED,
+      cancelled: false,
+      duplicate: false,
     });
   });
 

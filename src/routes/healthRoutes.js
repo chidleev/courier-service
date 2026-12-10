@@ -31,4 +31,19 @@ const router = express.Router();
  */
 router.get('/', serviceController.health);
 
+/**
+ * @openapi
+ * /health/order:
+ *   get:
+ *     tags: [Health]
+ *     summary: Проверка доступности Order Service
+ *     description: Серверная проверка /health партнёрского Order Service без CORS-ограничений браузера.
+ *     responses:
+ *       200:
+ *           description: Order Service доступен
+ *       503:
+ *           description: Order Service недоступен
+ */
+router.get('/order', serviceController.orderHealth);
+
 module.exports = router;

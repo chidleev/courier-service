@@ -1,5 +1,11 @@
 'use strict';
 
+/**
+ * Обработка входящих webhook Order Service. Гарантирует идемпотентность:
+ * повторный eventId не обрабатывается, повторный orderId не создаёт вторую
+ * доставку. Для OrderReady доставка создаётся и сразу передаётся в prepare()
+ * (маршрут + подбор курьера), для OrderCancelled – отменяется существующая.
+ */
 const { sequelize } = require('../db/models');
 const deliveryRepository = require('../repositories/deliveryRepository');
 const processedEventRepository = require('../repositories/processedEventRepository');
@@ -119,7 +125,11 @@ const webhookService = {
     if (await processedEventRepository.exists(event.eventId)) {
       const delivery = await deliveryRepository.findByOrderId(orderId);
       logger.info('Повторный webhook OrderCancelled проигнорирован', { eventId: event.eventId });
-      return { delivery, cancelled: false, duplicate: true };
+      return {
+        delivery,
+        cancelled: delivery?.status === DeliveryStatus.CANCELLED,
+        duplicate: true,
+      };
     }
 
     const delivery = await deliveryService.cancelByOrderCancelled(orderId, reason);
@@ -127,7 +137,7 @@ const webhookService = {
 
     return {
       delivery,
-      cancelled: Boolean(delivery),
+      cancelled: delivery?.status === DeliveryStatus.CANCELLED,
       duplicate: false,
     };
   },

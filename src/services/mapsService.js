@@ -1,5 +1,11 @@
 'use strict';
 
+/**
+ * Картографический сервис с двумя режимами. mock считает расстояние
+ * по гаверсинусу и средней скорости, ors обращается к openrouteservice
+ * (/v2/directions и /v2/matrix). При ошибке ORS выбрасывается UpstreamError,
+ * а доставка остаётся в поиске курьера до следующей попытки планировщика.
+ */
 const axios = require('axios');
 
 const config = require('../config');
@@ -7,11 +13,16 @@ const logger = require('../utils/logger');
 const { haversineMeters, estimateDurationSeconds } = require('../utils/geo');
 const { UpstreamError, ValidationError } = require('../domain/errors');
 
+/**
+ * Клиент openrouteservice. В mock-режиме не используется: расстояние
+ * считается локально по формуле гаверсинуса с коэффициентом дорог.
+ */
 const http = axios.create({
   baseURL: config.maps.baseUrl,
   timeout: config.maps.timeoutMs,
 });
 
+/** Проверяет, что точка содержит числовые latitude и longitude. */
 function validatePoint(point, field) {
   if (
     !point ||
@@ -24,6 +35,10 @@ function validatePoint(point, field) {
   }
 }
 
+/**
+ * Mock-маршрут: прямое расстояние по гаверсинусу умножается на коэффициент
+ * дорожной сети (MOCK_ROAD_FACTOR), время считается по средней скорости.
+ */
 function mockRoute(origin, destination) {
   const straightDistance = haversineMeters(origin, destination);
   const distanceMeters = Math.round(straightDistance * config.maps.mockRoadFactor);

@@ -1,5 +1,10 @@
 'use strict';
 
+/**
+ * Регистрация и вход курьера: нормализация телефона, проверка уникальности,
+ * хеширование пароля bcrypt и выдача JWT. Пароль в открытом виде нигде
+ * не сохраняется и не логируется.
+ */
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
@@ -14,6 +19,7 @@ function normalizePhone(phone) {
   return trimmed.startsWith('+') ? trimmed : `+${trimmed}`;
 }
 
+/** Подписывает JWT курьера: sub – id, role – courier, name – для интерфейса. */
 function signToken(courier) {
   return jwt.sign(
     {
@@ -26,6 +32,7 @@ function signToken(courier) {
   );
 }
 
+/** Единый ответ register/login: карточка курьера без хеша пароля + JWT. */
 function buildAuthResponse(courier) {
   return {
     courier: courier.toPublicJSON(),
@@ -38,6 +45,7 @@ function buildAuthResponse(courier) {
 const authService = {
   normalizePhone,
 
+  /** Регистрирует курьера: проверяет уникальность телефона и хеширует пароль. */
   async register({ name, phone, password }) {
     const normalizedPhone = normalizePhone(phone);
 
@@ -57,6 +65,7 @@ const authService = {
     return buildAuthResponse(courier);
   },
 
+  /** Проверяет телефон и пароль; при ошибке возвращает одинаковый 401. */
   async login({ phone, password }) {
     const courier = await courierRepository.findByPhone(normalizePhone(phone));
     if (!courier) {

@@ -20,14 +20,11 @@ Order Service, подбор ближайшего свободного курье
 
 - API Courier Service: <https://courier-service.dielve.serv00.net>
 - Swagger UI: <https://courier-service.dielve.serv00.net/api-docs>
-- Веб-платформа: <https://courier-platform.dielve.serv00.net>
 - Репозиторий: <https://github.com/chidleev/courier-service>
 
 Стенд развёрнут на Serv00: Node.js 22 через Phusion Passenger, PostgreSQL, HTTPS
-Let's Encrypt. Клиентское приложение – статические HTML/CSS/JS. Партнёрский
-Order Service размещается отдельно; его адрес задаётся в
-`platform-frontend/config.js`. Инструкция по развёртыванию – в
-`docs/deploy-serv00.md`.
+Let's Encrypt. Клиентское приложение — статические HTML/CSS/JS в
+`courier-frontend/`. Инструкция по развёртыванию — в `docs/deploy-serv00.md`.
 
 ## Содержание
 
@@ -78,21 +75,19 @@ node scripts/demo-scenario.js
 Тестовый стенд `http://localhost:4000` позволяет отправить `OrderReady` и `OrderCancelled`,
 выполнить действия курьера и увидеть журнал полученных webhook-событий.
 
-## Веб-платформа
+## Веб-интерфейс курьера
 
-Каталог `platform-frontend/` содержит статическое клиентское приложение: HTML, CSS и
-JavaScript без сборки. Интерфейс создаёт заказ в партнёрском Order Service, показывает
-этапы доставки, выполняет действия курьера и выводит события интеграции.
+Каталог `courier-frontend/` содержит статическое клиентское приложение для
+Courier Service: HTML, CSS и JavaScript без сборки. Экраны: вход, смена,
+очередь заказов, карточка доставки с картой, подтверждение этапов и история.
 
-Второй сервис – внешний партнёрский API, который размещается отдельно и не входит
-в этот репозиторий. Платформа создаёт в нём заказ, получает событие `OrderReady`
-для Courier Service и отображает обратные события доставки. Адрес API задаётся
-в `platform-frontend/config.js`.
+Интерфейс работает только с Courier Service. Заказы в нём не создаются: они
+поступают в сервис из внешнего сервиса заказов, после чего курьер видит их
+в очереди или получает назначение.
 
-- платформа: <https://courier-platform.dielve.serv00.net>
-- адрес партнёрского API задаётся в `platform-frontend/config.js`
-- локальный запуск интерфейса: открыть `platform-frontend/index.html` или
-  `python -m http.server 8080` в каталоге `platform-frontend`
+- локальный запуск: `python -m http.server 8080 --directory courier-frontend`
+- адрес Courier API задаётся в `courier-frontend/config.js`
+- проверка доступности сервиса — по `/health`
 
 ## Структура проекта
 
@@ -131,7 +126,7 @@ courier-service/
 │   ├── validators/              # Joi-схемы
 │   ├── jobs/scheduler.js        # outbox, повторный подбор, таймауты поиска
 │   └── utils/
-├── platform-frontend/           # статический клиент веб-платформы
+├── courier-frontend/            # клиент курьера: смена, доставки, карта, история
 ├── tools/mock-order-service.js  # тестовый стенд Order Service
 ├── scripts/
 │   ├── migrate.js               # миграции на хостинге без sequelize-cli
@@ -140,8 +135,12 @@ courier-service/
 ├── tests/                       # Jest + Supertest
 ├── postman/                     # коллекция и окружение Postman
 ├── docs/                        # инструкции, OpenAPI, диаграммы PlantUML
+│   └── code-guide.md            # карта кода и рецепты типовых доработок
 └── openspec/                    # спецификация и изменения (spec-driven development)
 ```
+
+Если нужно быстро понять, где менять код под новую задачу (добавить поле,
+маршрут, статус или событие), начните с [`docs/code-guide.md`](docs/code-guide.md).
 
 Диаграммы для отчёта описаны в `docs/diagrams/*.puml`. Рендер в PNG выполняется
 локальным PlantUML (Java + Graphviz):
@@ -160,19 +159,39 @@ powershell -ExecutionPolicy Bypass -File scripts/render-diagrams.ps1
 
 | Переменная | Назначение | По умолчанию |
 | --- | --- | --- |
+| `NODE_ENV` | `development`, `test` или `production` | `development` |
 | `PORT` | Порт HTTP-сервера (Passenger передаёт сокет) | `3000` |
 | `APP_BASE_URL` | Публичный адрес сервиса | `http://localhost:3000` |
+| `LOG_LEVEL` | Уровень логов (`error`/`warn`/`info`/`debug`) | `info` |
 | `DATABASE_DIALECT` | `sqlite` или `postgres` | `sqlite` |
 | `DATABASE_STORAGE` | Путь к файлу SQLite | `./data/courier.sqlite` |
 | `DATABASE_URL` | Строка подключения PostgreSQL | – |
+| `DB_LOGGING` | Выводить SQL-запросы в консоль | `false` |
 | `JWT_SECRET` | Секрет подписи токенов курьеров | только для dev |
 | `JWT_EXPIRES_IN` | Время жизни токена | `12h` |
+| `BCRYPT_ROUNDS` | Число раундов хеширования пароля | `10` (в тестах `4`) |
 | `SERVICE_TOKEN` | Межсервисный токен Order Service | только для dev |
-| `ORDER_SERVICE_WEBHOOK_URL` | Куда отправлять события доставки | `http://localhost:4000/webhooks/courier` |
+| `ORDER_SERVICE_WEBHOOK_URL` | Куда отправлять события доставки | `http://localhost:4000/api/webhooks/courier` |
+| `ORDER_SERVICE_TIMEOUT_MS` | Таймаут запроса к Order Service | `8000` |
+| `OUTBOX_DISPATCH_INTERVAL_MS` | Интервал отправки outbox | `5000` |
+| `OUTBOX_MAX_ATTEMPTS` | Максимум попыток отправки события | `10` |
+| `OUTBOX_BASE_RETRY_DELAY_MS` | Базовая задержка повтора (экспоненциальная) | `5000` |
+| `OUTBOX_MAX_RETRY_DELAY_MS` | Максимальная задержка повтора | `300000` |
+| `SCHEDULER_ENABLED` | Включить фоновые задачи | `true` (в тестах `false`) |
+| `ASSIGNMENT_INTERVAL_MS` | Интервал повторного подбора курьера | `10000` |
+| `SEARCH_TIMEOUT_CHECK_INTERVAL_MS` | Интервал проверки таймаутов поиска | `15000` |
+| `SEARCH_TIMEOUT_MS` | Время поиска курьера до отмены | `180000` |
+| `COURIER_ASSIGN_MAX_DISTANCE_M` | Максимальное расстояние до курьера | `15000` |
 | `MAPS_PROVIDER` | `mock` или `ors` | `mock` |
 | `ORS_API_KEY` | Ключ openrouteservice | – |
-| `SEARCH_TIMEOUT_MS` | Время поиска курьера до отмены | `180000` |
-| `SCHEDULER_ENABLED` | Включить фоновые задачи | `true` |
+| `ORS_BASE_URL` | Адрес API openrouteservice | `https://api.openrouteservice.org` |
+| `ORS_PROFILE` | Профиль маршрутизации ORS | `driving-car` |
+| `ORS_TIMEOUT_MS` | Таймаут запроса к ORS | `8000` |
+| `MOCK_ROAD_FACTOR` | Коэффициент дорожной сети в mock-режиме | `1.3` |
+| `MOCK_SPEED_KMH` | Средняя скорость в mock-режиме | `25` |
+| `RATE_LIMIT_WINDOW_MS` | Окно общего rate limit | `60000` |
+| `RATE_LIMIT_MAX` | Лимит запросов на окно | `120` |
+| `AUTH_RATE_LIMIT_MAX` | Лимит попыток входа/регистрации на окно | `20` |
 
 ## API
 
@@ -250,30 +269,43 @@ SEARCHING_COURIER → COURIER_ASSIGNED → PICKED_UP → DELIVERING → COMPLETE
 
 ## Интеграция с Order Service
 
-Входящие события: `OrderReady`, `OrderCancelled` (заголовок `X-Service-Token`).
+Сервисы обмениваются событиями в едином конверте `{ eventId, eventType, occurredAt, payload }`
+и используют заголовок `X-Service-Token`. Входящие и служебные запросы дополнительно
+принимают `X-Request-Id`; сервис возвращает его в ответе.
+
+| Направление | Адрес / событие |
+| --- | --- |
+| Order Service → Courier Service | `POST https://courier-service.dielve.serv00.net/api/v1/webhooks/order-ready` |
+| Order Service → Courier Service | `POST https://courier-service.dielve.serv00.net/api/v1/webhooks/order-cancelled` |
+| Courier Service → Order Service | `POST https://order-service.mumladze-a13.serv00.net/api/webhooks/courier` |
+
+Партнёрский Order Service: <https://order-service.mumladze-a13.serv00.net>, Swagger UI —
+`/api-docs`. URL приёмника обратных событий задаётся в `ORDER_SERVICE_WEBHOOK_URL`.
+
+Входящие события: `OrderReady`, `OrderCancelled`.
 Исходящие события: `CourierAssigned`, `DeliveryPickedUp`, `DeliveryStarted`,
 `DeliveryCompleted`, `DeliveryCancelled` (HTTP-webhook, заголовок `X-Service-Token`).
 
-Каждое событие имеет единый формат:
+Жизненный цикл на стороне Order Service:
 
-```json
-{
-  "eventId": "UUID",
-  "eventType": "CourierAssigned",
-  "occurredAt": "2026-11-16T20:51:23.000Z",
-  "payload": { "orderId": "…", "deliveryId": "…", "courierId": "…", "estimatedMinutes": 7 }
-}
-```
+- заказ переходит в `READY` → отправляется `OrderReady`, заказ становится
+  `DELIVERY_REQUESTED`;
+- `CourierAssigned` переводит заказ в `DELIVERING`;
+- `DeliveryCompleted` переводит заказ в `DELIVERED`;
+- клиентская отмена оплаченного заказа отправляет `OrderCancelled`; Courier Service
+  отменяет доставку и освобождает курьера.
 
-Надёжность:
+Идемпотентность и надёжность:
 
 - **outbox_events** – событие сохраняется в одной транзакции с изменением доставки.
   Планировщик отправляет записи `PENDING`/`FAILED` с экспоненциальной задержкой;
-  статус `SENT` ставится только после ответа 2xx.
+  статус `SENT` ставится только после ответа 2xx. Повтор использует тот же `eventId`.
 - **processed_events** – идентификатор входящего события. Повторный webhook с тем же
   `eventId` или `orderId` не создаёт вторую доставку и не меняет состояние повторно.
 - Отмена по команде Order Service не порождает обратное событие `DeliveryCancelled`,
   чтобы не дублировать команду.
+- Если доставка уже `COMPLETED`, ответ на `OrderCancelled` содержит
+  `status: "COMPLETED"` и `cancelled: false`.
 
 ## Картографический сервис
 
@@ -289,7 +321,7 @@ SEARCHING_COURIER → COURIER_ASSIGNED → PICKED_UP → DELIVERING → COMPLETE
 ## Тестирование
 
 ```bash
-npm test                  # 52 теста, Jest + Supertest
+npm test                  # 53 теста, Jest + Supertest
 npm run test:coverage     # отчёт о покрытии
 ```
 

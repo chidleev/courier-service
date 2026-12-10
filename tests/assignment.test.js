@@ -1,5 +1,6 @@
 'use strict';
 
+/** Проверка подбора ближайшего курьера, радиуса назначения и таймаута поиска. */
 const { createCourier, orderReadyEvent } = require('./helpers/factories');
 const { sendOrderReady } = require('./helpers/api');
 const assignmentService = require('../src/services/assignmentService');

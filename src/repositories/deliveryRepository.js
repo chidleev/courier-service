@@ -4,6 +4,10 @@ const { Op } = require('sequelize');
 const { Delivery, Courier } = require('../db/models');
 const { DeliveryStatus, ACTIVE_DELIVERY_STATUSES } = require('../domain/enums');
 
+/**
+ * Курьер подключается left join-ом (required: false), чтобы доставка без
+ * курьера – например, в состоянии SEARCHING_COURIER – не исчезала из выборки.
+ */
 const COURIER_INCLUDE = {
   model: Courier,
   as: 'courier',
@@ -13,10 +17,12 @@ const COURIER_INCLUDE = {
 
 /** Доступ к данным доставок. */
 const deliveryRepository = {
+  /** Доставка по id вместе с краткой карточкой курьера. */
   findById(id, options = {}) {
     return Delivery.findByPk(id, { include: [COURIER_INCLUDE], ...options });
   },
 
+  /** Доставка с блокировкой строки: защита от параллельных действий курьеров. */
   findByIdForUpdate(id, transaction) {
     return Delivery.findByPk(id, {
       include: [COURIER_INCLUDE],
@@ -27,6 +33,7 @@ const deliveryRepository = {
     });
   },
 
+  /** Доставка по orderId: один заказ – максимум одна доставка. */
   findByOrderId(orderId, options = {}) {
     return Delivery.findOne({
       where: { orderId },
@@ -35,6 +42,7 @@ const deliveryRepository = {
     });
   },
 
+  /** Блокировка доставки по orderId для идемпотентной обработки webhook. */
   findByOrderIdForUpdate(orderId, transaction) {
     return Delivery.findOne({
       where: { orderId },
@@ -61,6 +69,7 @@ const deliveryRepository = {
     return { items: rows, total: count };
   },
 
+  /** Активная доставка курьера: COURIER_ASSIGNED, PICKED_UP или DELIVERING. */
   findCurrentForCourier(courierId, options = {}) {
     return Delivery.findOne({
       where: {
@@ -73,6 +82,7 @@ const deliveryRepository = {
     });
   },
 
+  /** История доставок курьера с необязательным фильтром по статусу. */
   async listForCourier(courierId, { limit, offset, status }) {
     const where = { courierId };
     if (status) where.status = status;

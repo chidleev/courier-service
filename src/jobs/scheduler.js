@@ -15,6 +15,7 @@ const deliveryService = require('../services/deliveryService');
  */
 const timers = [];
 
+/** Задача 1: отправить готовые записи outbox_events в Order Service. */
 async function dispatchOutbox() {
   try {
     await outboxService.dispatchPending();
@@ -23,6 +24,7 @@ async function dispatchOutbox() {
   }
 }
 
+/** Задача 2: повторить подбор курьера для доставок в SEARCHING_COURIER. */
 async function retryAssignments() {
   try {
     const result = await assignmentService.retrySearchingDeliveries();
@@ -34,6 +36,7 @@ async function retryAssignments() {
   }
 }
 
+/** Задача 3: отменить доставки, у которых истёк searchDeadlineAt. */
 async function cancelExpiredSearches() {
   try {
     const expired = await deliveryRepository.listExpiredSearch(new Date());
@@ -52,6 +55,7 @@ async function cancelExpiredSearches() {
   }
 }
 
+/** Запускает три интервала; в тестах SCHEDULER_ENABLED=false. */
 function startScheduler() {
   if (!config.scheduler.enabled || timers.length) {
     return false;
@@ -80,6 +84,7 @@ function startScheduler() {
   return true;
 }
 
+/** Останавливает все таймеры при завершении процесса. */
 function stopScheduler() {
   while (timers.length) {
     clearInterval(timers.pop());

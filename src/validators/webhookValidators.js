@@ -1,7 +1,13 @@
 'use strict';
 
+/**
+ * Joi-схемы входящих событий Order Service. Событие имеет единый конверт
+ * { eventId, eventType, occurredAt, payload }; для каждого маршрута
+ * eventType фиксирован, а payload проверяется отдельно.
+ */
 const Joi = require('joi');
 
+/** Обязательный UUID v4 с понятным сообщением об ошибке. */
 const uuid = (label) =>
   Joi.string().uuid({ version: 'uuidv4' }).required().messages({
     'string.guid': `${label} должен быть UUID v4`,
@@ -10,6 +16,7 @@ const uuid = (label) =>
     'any.required': `${label} обязателен`,
   });
 
+/** Широта/долгота в допустимом диапазоне. */
 const coordinate = (label, limit, unit) =>
   Joi.number().min(-limit).max(limit).required().messages({
     'number.base': `${label} должна быть числом`,
@@ -18,6 +25,7 @@ const coordinate = (label, limit, unit) =>
     'any.required': `${label} обязательна`,
   });
 
+/** Адрес ресторана или клиента: 3–255 символов. */
 const address = (label) =>
   Joi.string().trim().min(3).max(255).required().messages({
     'string.empty': `${label} обязателен`,
@@ -26,6 +34,7 @@ const address = (label) =>
     'any.required': `${label} обязателен`,
   });
 
+/** Общий конверт события, который дополняется схемой конкретного маршрута. */
 const eventEnvelope = Joi.object({
   eventId: uuid('eventId'),
   eventType: Joi.string().required().messages({
@@ -42,6 +51,7 @@ const eventEnvelope = Joi.object({
   }),
 });
 
+/** OrderReady: адреса и координаты ресторана и клиента обязательны. */
 const orderReadySchema = eventEnvelope.keys({
   eventType: Joi.string().valid('OrderReady').required().messages({
     'any.only': 'Для этого маршрута eventType должен быть OrderReady',
@@ -60,6 +70,7 @@ const orderReadySchema = eventEnvelope.keys({
     .required(),
 });
 
+/** OrderCancelled: обязателен orderId, причина и время отмены необязательны. */
 const orderCancelledSchema = eventEnvelope.keys({
   eventType: Joi.string().valid('OrderCancelled').required().messages({
     'any.only': 'Для этого маршрута eventType должен быть OrderCancelled',

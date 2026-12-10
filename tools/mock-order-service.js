@@ -29,7 +29,8 @@ app.use(express.json({ limit: '200kb' }));
 /** Журнал входящих событий хранится в памяти: этого достаточно для стенда. */
 const receivedEvents = [];
 
-app.post('/webhooks/courier', (req, res) => {
+/** Приёмник обратных событий Courier Service: токен, журнал в памяти, ответ 200. */
+function receiveCourierEvent(req, res) {
   const token = req.headers['x-service-token'];
   if (token !== SERVICE_TOKEN) {
     return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Неверный межсервисный токен' } });
@@ -47,7 +48,10 @@ app.post('/webhooks/courier', (req, res) => {
 
   console.log(`[mock-order] получено событие ${event.eventType} (${event.eventId})`);
   res.status(200).json({ received: true, eventId: event.eventId });
-});
+}
+
+app.post('/api/webhooks/courier', receiveCourierEvent);
+app.post('/webhooks/courier', receiveCourierEvent);
 
 app.get('/api/events', (req, res) => {
   res.json({ items: receivedEvents, total: receivedEvents.length });
@@ -60,6 +64,10 @@ app.post('/api/events/clear', (req, res) => {
 
 app.get('/api/config', (req, res) => {
   res.json({ courierBaseUrl: COURIER_BASE_URL });
+});
+
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
 });
 
 app.get('/', (req, res) => {

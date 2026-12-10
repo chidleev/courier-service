@@ -30,19 +30,7 @@ function estimateDurationSeconds(distanceMeters, speedKmh) {
   return Math.round(distanceMeters / metersPerSecond);
 }
 
-function assertCoordinates(latitude, longitude) {
-  return (
-    typeof latitude === 'number' &&
-    typeof longitude === 'number' &&
-    latitude >= -90 &&
-    latitude <= 90 &&
-    longitude >= -180 &&
-    longitude <= 180
-  );
-}
-
 module.exports = {
   haversineMeters,
   estimateDurationSeconds,
-  assertCoordinates,
 };

@@ -1,5 +1,11 @@
 'use strict';
 
+/**
+ * Бизнес-логика доставки: проверка прав курьера, переходы статусов,
+ * фиксация этапов и постановка исходящих событий в outbox.
+ * Все изменения состояния выполняются в транзакции с блокировкой строки
+ * доставки, чтобы два запроса не перевели её через один и тот же этап.
+ */
 const { sequelize } = require('../db/models');
 const config = require('../config');
 const deliveryRepository = require('../repositories/deliveryRepository');
@@ -16,6 +22,7 @@ const {
 const { canDeliveryTransition } = require('../domain/transitions');
 const logger = require('../utils/logger');
 
+/** Проверяет переход статуса по таблице DELIVERY_TRANSITIONS; иначе 409. */
 function assertTransition(delivery, nextStatus) {
   if (!canDeliveryTransition(delivery.status, nextStatus)) {
     throw new ConflictError(
@@ -25,6 +32,7 @@ function assertTransition(delivery, nextStatus) {
   }
 }
 
+/** Проверяет, что доставка назначена именно этому курьеру; иначе 409 или 403. */
 function assertOwnership(delivery, courierId) {
   if (!delivery.courierId) {
     throw new ConflictError('DELIVERY_NOT_ASSIGNED', 'Доставка ещё не назначена курьеру');
@@ -34,6 +42,7 @@ function assertOwnership(delivery, courierId) {
   }
 }
 
+/** COMPLETED и CANCELLED – конечные состояния, менять их нельзя. */
 function isTerminal(delivery) {
   return TERMINAL_DELIVERY_STATUSES.includes(delivery.status);
 }
@@ -48,6 +57,10 @@ async function releaseCourier(courierId, transaction) {
   }
 }
 
+/**
+ * Общая логика отмены внутри уже открытой транзакции: статус CANCELLED,
+ * причина, освобождение курьера и (по флагу) событие DeliveryCancelled.
+ */
 async function cancelInsideTransaction(delivery, reason, transaction, { emitEvent }) {
   delivery.status = DeliveryStatus.CANCELLED;
   delivery.cancelReason = reason;
@@ -71,6 +84,7 @@ async function cancelInsideTransaction(delivery, reason, transaction, { emitEven
 }
 
 const deliveryService = {
+  /** Доставка по id без проверки прав – для внутренних вызовов. */
   async getById(deliveryId) {
     const delivery = await deliveryRepository.findById(deliveryId);
     if (!delivery) throw new NotFoundError('Доставка не найдена');
@@ -94,14 +108,17 @@ const deliveryService = {
     return delivery;
   },
 
+  /** Доставки, ожидающие курьера. */
   async listAvailable({ limit, offset }) {
     return deliveryRepository.listAvailable({ limit, offset });
   },
 
+  /** Текущая активная доставка курьера либо null. */
   async getCurrentForCourier(courierId) {
     return deliveryRepository.findCurrentForCourier(courierId);
   },
 
+  /** История доставок курьера. */
   async listForCourier(courierId, { limit, offset, status }) {
     return deliveryRepository.listForCourier(courierId, { limit, offset, status });
   },

@@ -1,5 +1,6 @@
 'use strict';
 
+/** Проверка health-check, OpenAPI-спецификации и обработки неизвестных маршрутов. */
 const request = require('supertest');
 const app = require('../src/app');
 

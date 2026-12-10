@@ -2,7 +2,7 @@
 
 const config = require('../config');
 const logger = require('../utils/logger');
-const { AppError, ValidationError } = require('../domain/errors');
+const { AppError } = require('../domain/errors');
 
 /** Единый формат ошибок API. */
 // eslint-disable-next-line no-unused-vars
@@ -40,12 +40,6 @@ function errorHandler(error, req, res, next) {
         message: 'Запись с такими данными уже существует',
         requestId: req.id,
       },
-    });
-  }
-
-  if (error instanceof ValidationError) {
-    return res.status(400).json({
-      error: { code: error.code, message: error.message, requestId: req.id },
     });
   }
 

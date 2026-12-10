@@ -7,6 +7,7 @@ const { canCourierTransition } = require('../domain/transitions');
 
 /** Управление учётной записью и доступностью курьера. */
 const courierService = {
+  /** Профиль курьера по id из JWT. */
   async getProfile(courierId) {
     const courier = await courierRepository.findById(courierId);
     if (!courier) throw new NotFoundError('Курьер не найден');

@@ -1,5 +1,6 @@
 'use strict';
 
+/** Проверка защиты и Joi-валидации входящих webhook Order Service. */
 const request = require('supertest');
 const app = require('../src/app');
 const { orderReadyEvent, orderCancelledEvent } = require('./helpers/factories');

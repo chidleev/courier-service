@@ -1,5 +1,6 @@
 'use strict';
 
+/** Проверка регистрации, входа, выдачи JWT и защиты профиля курьера. */
 const request = require('supertest');
 const app = require('../src/app');
 const { createCourier, DEFAULT_PASSWORD } = require('./helpers/factories');

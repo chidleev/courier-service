@@ -1,5 +1,10 @@
 'use strict';
 
+/**
+ * Корневой роутер API с префиксом /api/v1 (подключается в src/app.js).
+ * Группы: auth (JWT), couriers (JWT), deliveries (JWT), webhooks и service
+ * (межсервисный токен X-Service-Token).
+ */
 const express = require('express');
 
 const authRoutes = require('./authRoutes');

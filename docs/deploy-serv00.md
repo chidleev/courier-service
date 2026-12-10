@@ -94,7 +94,7 @@ DATABASE_DIALECT=postgres
 DATABASE_URL=postgres://courier_db:ПАРОЛЬ@pgsql3.serv00.com:5432/courier_db
 JWT_SECRET=<48 случайных байт в hex>
 SERVICE_TOKEN=<48 случайных байт в hex>
-ORDER_SERVICE_WEBHOOK_URL=https://адрес-order-service/webhooks/courier
+ORDER_SERVICE_WEBHOOK_URL=https://order-service.mumladze-a13.serv00.net/api/webhooks/courier
 MAPS_PROVIDER=mock
 ```
 

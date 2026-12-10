@@ -62,7 +62,7 @@
 | Валидация | Joi | Проверка тела, параметров и query-строки |
 | HTTP-клиент | axios | Webhook Order Service и openrouteservice |
 | Документация | swagger-jsdoc, swagger-ui-express | OpenAPI 3.0 и Swagger UI |
-| Тестирование | Jest, Supertest | 52 автоматических теста |
+| Тестирование | Jest, Supertest | 53 автоматических теста |
 | Хостинг | Serv00, Phusion Passenger | Демонстрационный стенд |
 
 ### 4.2. Слои приложения
@@ -90,10 +90,18 @@
 `X-Service-Token`. Исходящие события: `CourierAssigned`, `DeliveryPickedUp`,
 `DeliveryStarted`, `DeliveryCompleted`, `DeliveryCancelled`.
 
+Фактические адреса обмена:
+
+- Order Service → Courier Service: `POST https://courier-service.dielve.serv00.net/api/v1/webhooks/order-ready`
+  и `POST /api/v1/webhooks/order-cancelled`;
+- Courier Service → Order Service: `POST https://order-service.mumladze-a13.serv00.net/api/webhooks/courier`
+  (задаётся в `ORDER_SERVICE_WEBHOOK_URL`).
+
 Событие сохраняется в `outbox_events` в одной транзакции с изменением доставки. Планировщик
 отправляет записи `PENDING` и `FAILED` с экспоненциальной задержкой, а статус `SENT`
 ставится только после ответа 2xx. Повторный входящий webhook с тем же `eventId` или
-`orderId` не создаёт вторую доставку.
+`orderId` не создаёт вторую доставку. При отмене уже завершённой доставки возвращается
+`status: "COMPLETED"` и `cancelled: false`.
 
 Картографический сервис абстрагирован: режим `mock` считает расстояние по формуле
 гаверсинуса, режим `ors` использует openrouteservice. При недоступности карт доставка
@@ -190,7 +198,7 @@ npm start
 ### 6.4. Проверка
 
 ```bash
-npm test                  # 52 теста Jest + Supertest
+npm test                  # 53 теста Jest + Supertest
 npm run test:coverage     # отчёт о покрытии
 ```
 

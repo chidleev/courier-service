@@ -1,5 +1,10 @@
 'use strict';
 
+/**
+ * Сборка OpenAPI-спецификации: базовые схемы и теги задаются здесь,
+ * а пути и операции описываются @openapi-аннотациями в src/routes/*.js.
+ * Готовый JSON отдаётся по /api-docs.json и экспортируется npm run swagger:export.
+ */
 const path = require('path');
 const swaggerJsdoc = require('swagger-jsdoc');
 

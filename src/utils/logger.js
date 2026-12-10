@@ -1,5 +1,9 @@
 'use strict';
 
+/**
+ * Минималистичный логгер в формате JSON: одна строка – одна запись.
+ * Уровень задаётся переменной LOG_LEVEL (в тестах – error, чтобы не засорять вывод).
+ */
 const LEVELS = { error: 0, warn: 1, info: 2, debug: 3 };
 const config = require('../config');
 

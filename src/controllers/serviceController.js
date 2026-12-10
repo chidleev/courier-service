@@ -1,10 +1,16 @@
 'use strict';
 
+/**
+ * Служебные HTTP-методы: health-check, мониторинг доставок, журнал outbox,
+ * статистика курьеров и проверка доступности Order Service.
+ * Все маршруты, кроме /health, защищены заголовком X-Service-Token.
+ */
 const { sequelize } = require('../db/models');
 const packageJson = require('../../package.json');
 const deliveryRepository = require('../repositories/deliveryRepository');
 const outboxRepository = require('../repositories/outboxRepository');
 const courierRepository = require('../repositories/courierRepository');
+const orderServiceClient = require('../integrations/orderServiceClient');
 const asyncHandler = require('../utils/asyncHandler');
 const { parsePagination, buildPage } = require('../utils/pagination');
 
@@ -51,6 +57,16 @@ const serviceController = {
   courierStats: asyncHandler(async (req, res) => {
     const byStatus = await courierRepository.countByStatus();
     res.json({ byStatus });
+  }),
+
+  orderHealth: asyncHandler(async (req, res) => {
+    const result = await orderServiceClient.checkHealth();
+    res.status(result.up ? 200 : 503).json({
+      status: result.up ? 'ok' : 'degraded',
+      orderService: result.up ? 'up' : 'down',
+      checkedAt: new Date().toISOString(),
+      ...(result.error ? { error: result.error } : {}),
+    });
   }),
 };
 

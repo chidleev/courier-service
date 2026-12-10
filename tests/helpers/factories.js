@@ -1,5 +1,6 @@
 'use strict';
 
+/** Фабрики тестовых данных: курьер и события Order Service с валидными полями. */
 const bcrypt = require('bcryptjs');
 const { Courier } = require('../../src/db/models');
 const { CourierStatus } = require('../../src/domain/enums');

@@ -1,5 +1,6 @@
 'use strict';
 
+/** Проверка Transactional Outbox: постановка, отправка, повторы и backoff. */
 jest.mock('../src/integrations/orderServiceClient');
 
 const orderServiceClient = require('../src/integrations/orderServiceClient');

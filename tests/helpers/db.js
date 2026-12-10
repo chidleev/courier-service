@@ -1,5 +1,6 @@
 'use strict';
 
+/** Применение миграций в тестовой БД и очистка таблиц между тестами. */
 const fs = require('fs');
 const path = require('path');
 

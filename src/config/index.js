@@ -1,22 +1,29 @@
 'use strict';
 
+/**
+ * Единая конфигурация приложения из переменных окружения (.env).
+ * Здесь же проверяются обязательные в production секреты: без JWT_SECRET
+ * и SERVICE_TOKEN сервис не должен стартовать с dev-значениями.
+ */
 require('dotenv').config();
 
-const fs = require('fs');
 const path = require('path');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
 
+/** Разбирает булево значение из переменной окружения (1/true/yes/on). */
 function bool(value, defaultValue = false) {
   if (value === undefined || value === null || value === '') return defaultValue;
   return ['1', 'true', 'yes', 'on'].includes(String(value).toLowerCase());
 }
 
+/** Разбирает целое число; при ошибке возвращает значение по умолчанию. */
 function int(value, defaultValue) {
   const parsed = Number.parseInt(value, 10);
   return Number.isFinite(parsed) ? parsed : defaultValue;
 }
 
+/** Приводит путь SQLite к абсолютному; :memory: оставляет как есть. */
 function resolveStorage(value) {
   const target = value && value.trim() ? value.trim() : './data/courier.sqlite';
   if (target === ':memory:') return target;
@@ -61,7 +68,7 @@ const config = {
   },
 
   orderService: {
-    webhookUrl: process.env.ORDER_SERVICE_WEBHOOK_URL || 'http://localhost:4000/webhooks/courier',
+    webhookUrl: process.env.ORDER_SERVICE_WEBHOOK_URL || 'http://localhost:4000/api/webhooks/courier',
     timeoutMs: int(process.env.ORDER_SERVICE_TIMEOUT_MS, 8000),
   },
 

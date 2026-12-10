@@ -1,5 +1,10 @@
 'use strict';
 
+/**
+ * Transactional Outbox: событие сначала сохраняется в БД в той же транзакции,
+ * что и изменение доставки, а затем планировщик отправляет его в Order Service.
+ * Неудачные отправки повторяются с экспоненциальной задержкой и тем же eventId.
+ */
 const { randomUUID } = require('crypto');
 
 const outboxRepository = require('../repositories/outboxRepository');

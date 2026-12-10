@@ -1,5 +1,6 @@
 'use strict';
 
+/** Проверка смены статуса курьера и сохранения координат. */
 const request = require('supertest');
 const app = require('../src/app');
 const { createCourier } = require('./helpers/factories');

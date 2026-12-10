@@ -1,7 +1,13 @@
 'use strict';
 
+/**
+ * Joi-схемы для маршрутов курьера и доставок. Валидация выполняется
+ * middleware validate() до контроллера; неизвестные поля отбрасываются,
+ * а сообщения об ошибках сразу на русском языке.
+ */
 const Joi = require('joi');
 
+/** Телефон: 10–15 цифр, необязательный префикс +. */
 const phone = Joi.string()
   .pattern(/^\+?[0-9]{10,15}$/)
   .required()
@@ -10,6 +16,7 @@ const phone = Joi.string()
     'any.required': 'Телефон обязателен',
   });
 
+/** POST /auth/register: имя, телефон и пароль нового курьера. */
 const registerSchema = Joi.object({
   name: Joi.string().trim().min(2).max(120).required().messages({
     'string.min': 'Имя должно содержать не менее 2 символов',
@@ -24,11 +31,13 @@ const registerSchema = Joi.object({
   }),
 });
 
+/** POST /auth/login: телефон и пароль существующего курьера. */
 const loginSchema = Joi.object({
   phone,
   password: Joi.string().required().messages({ 'any.required': 'Пароль обязателен' }),
 });
 
+/** PATCH /couriers/me/status: вручную можно выставить только AVAILABLE или OFFLINE. */
 const statusSchema = Joi.object({
   status: Joi.string()
     .valid('AVAILABLE', 'OFFLINE')
@@ -39,6 +48,7 @@ const statusSchema = Joi.object({
     }),
 });
 
+/** PUT /couriers/me/location: широта [-90; 90] и долгота [-180; 180]. */
 const locationSchema = Joi.object({
   latitude: Joi.number().min(-90).max(90).required().messages({
     'number.base': 'Широта должна быть числом',
@@ -54,6 +64,7 @@ const locationSchema = Joi.object({
   }),
 });
 
+/** path-параметр id: все идентификаторы в API – UUID v4. */
 const idParamSchema = Joi.object({
   id: Joi.string().uuid({ version: 'uuidv4' }).required().messages({
     'string.guid': 'Идентификатор должен быть UUID v4',
@@ -62,6 +73,7 @@ const idParamSchema = Joi.object({
   }),
 });
 
+/** query-параметры списков: пагинация и фильтр по статусу доставки. */
 const listQuerySchema = Joi.object({
   limit: Joi.number().integer().min(1).max(100).optional(),
   offset: Joi.number().integer().min(0).optional(),
@@ -77,6 +89,7 @@ const listQuerySchema = Joi.object({
     .optional(),
 });
 
+/** POST /deliveries/:id/cancel: причина отмены обязательна (3–255 символов). */
 const cancelSchema = Joi.object({
   reason: Joi.string().trim().min(3).max(255).required().messages({
     'string.min': 'Причина отмены должна содержать не менее 3 символов',

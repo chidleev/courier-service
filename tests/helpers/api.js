@@ -1,5 +1,6 @@
 'use strict';
 
+/** Обёртки Supertest для входа курьера и отправки webhook Order Service. */
 const request = require('supertest');
 const app = require('../../src/app');
 

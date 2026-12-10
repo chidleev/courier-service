@@ -12,6 +12,7 @@ const processedEventRepository = {
     return ProcessedEvent.create(data, options);
   },
 
+  /** Быстрая проверка, обрабатывалось ли событие раньше. */
   async exists(eventId) {
     const found = await ProcessedEvent.findByPk(eventId);
     return Boolean(found);

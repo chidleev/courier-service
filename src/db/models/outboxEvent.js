@@ -1,5 +1,10 @@
 'use strict';
 
+/**
+ * Запись журнала outbox_events: исходящее событие для Order Service.
+ * Событие создаётся в одной транзакции с изменением доставки, а отправляется
+ * планировщиком. attempts/nextRetryAt/lastError хранят состояние повторов.
+ */
 const { OutboxStatus } = require('../../domain/enums');
 
 module.exports = (sequelize, DataTypes) => {

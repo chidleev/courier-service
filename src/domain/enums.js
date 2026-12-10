@@ -35,12 +35,14 @@ const EventType = Object.freeze({
   DELIVERY_CANCELLED: 'DeliveryCancelled',
 });
 
+/** Статусы, при которых доставка считается активной и показывается в /current. */
 const ACTIVE_DELIVERY_STATUSES = Object.freeze([
   DeliveryStatus.COURIER_ASSIGNED,
   DeliveryStatus.PICKED_UP,
   DeliveryStatus.DELIVERING,
 ]);
 
+/** Конечные статусы: из них нельзя перейти в другой статус. */
 const TERMINAL_DELIVERY_STATUSES = Object.freeze([
   DeliveryStatus.COMPLETED,
   DeliveryStatus.CANCELLED,

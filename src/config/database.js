@@ -1,5 +1,10 @@
 'use strict';
 
+/**
+ * Создание единственного экземпляра Sequelize на всё приложение.
+ * Диалект выбирается переменной DATABASE_DIALECT: SQLite для локальной
+ * разработки и тестов (:memory:), PostgreSQL для хостинга.
+ */
 const fs = require('fs');
 const path = require('path');
 const { Sequelize } = require('sequelize');

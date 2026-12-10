@@ -1,5 +1,9 @@
 'use strict';
 
+/**
+ * Модель доставки: адреса, рассчитанный маршрут, назначенный курьер,
+ * текущий статус и отметки времени каждого этапа.
+ */
 const { DeliveryStatus } = require('../../domain/enums');
 
 module.exports = (sequelize, DataTypes) => {
@@ -144,6 +148,7 @@ module.exports = (sequelize, DataTypes) => {
     });
   };
 
+  /** Сериализация для API: курьер отдаётся кратко, без хеша пароля. */
   Delivery.prototype.toJSON = function toJSON() {
     const values = { ...this.get({ plain: true }) };
     if (values.courier) {

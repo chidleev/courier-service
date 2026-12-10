@@ -1,5 +1,10 @@
 'use strict';
 
+/**
+ * processed_events: идентификаторы уже обработанных входящих webhook.
+ * Первичный ключ event_id обеспечивает идемпотентность на уровне БД:
+ * повторная вставка того же события завершается ошибкой уникальности.
+ */
 module.exports = (sequelize, DataTypes) => {
   const ProcessedEvent = sequelize.define(
     'ProcessedEvent',

@@ -1,5 +1,9 @@
 'use strict';
 
+/**
+ * Демонстрационные курьеры для локального стенда. Пароль хешируется,
+ * findOrCreate позволяет запускать сид повторно без ошибки уникальности.
+ */
 const bcrypt = require('bcryptjs');
 const { Courier } = require('../models');
 const { CourierStatus } = require('../../domain/enums');

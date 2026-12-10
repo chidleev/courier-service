@@ -6,6 +6,7 @@ const { OutboxStatus } = require('../domain/enums');
 
 /** Доступ к журналу исходящих событий. */
 const outboxRepository = {
+  /** Поставить событие в очередь; обычно вызывается внутри транзакции доставки. */
   create(data, options = {}) {
     return OutboxEvent.create(data, options);
   },
@@ -30,6 +31,7 @@ const outboxRepository = {
     });
   },
 
+  /** Постраничный журнал для служебного мониторинга. */
   async list({ limit, offset, status }) {
     const where = {};
     if (status) where.status = status;

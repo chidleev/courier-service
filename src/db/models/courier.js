@@ -1,6 +1,10 @@
 'use strict';
 
-const { CourierStatus, DeliveryStatus, OutboxStatus } = require('../../domain/enums');
+/**
+ * Модель курьера: учётные данные, рабочий статус и последние координаты.
+ * Пароль хранится только в виде хеша; наружу отдаётся через toPublicJSON().
+ */
+const { CourierStatus } = require('../../domain/enums');
 
 module.exports = (sequelize, DataTypes) => {
   const Courier = sequelize.define(
