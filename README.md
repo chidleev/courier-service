@@ -13,7 +13,6 @@ Order Service, подбор ближайшего свободного курье
 - БД: **SQLite** локально, **PostgreSQL** на хостинге (переключение одной переменной окружения)
 - Документация: **OpenAPI 3.0 + Swagger UI** (`/api-docs`)
 - Хостинг: **Serv00** (Phusion Passenger)
-- Проектная спецификация: **OpenSpec** (`openspec/`)
 - Описание сервиса: [`docs/service-description.md`](docs/service-description.md)
 
 ## Демонстрационный стенд
@@ -37,7 +36,6 @@ Let's Encrypt. Клиентское приложение — статическ�
 7. [Картографический сервис](#картографический-сервис)
 8. [Тестирование](#тестирование)
 9. [Развёртывание](#развёртывание)
-10. [OpenSpec](#openspec)
 
 ## Быстрый старт
 
@@ -134,9 +132,8 @@ courier-service/
 │   └── demo-scenario.js         # сквозная проверка интеграции
 ├── tests/                       # Jest + Supertest
 ├── postman/                     # коллекция и окружение Postman
-├── docs/                        # инструкции, OpenAPI, диаграммы PlantUML
-│   └── code-guide.md            # карта кода и рецепты типовых доработок
-└── openspec/                    # спецификация и изменения (spec-driven development)
+└── docs/                        # инструкции, OpenAPI, диаграммы PlantUML
+    └── code-guide.md            # карта кода и рецепты типовых доработок
 ```
 
 Если нужно быстро понять, где менять код под новую задачу (добавить поле,
@@ -337,16 +334,3 @@ npm run test:coverage     # отчёт о покрытии
 - API: `https://<домен>` (заполняется после развёртывания)
 - Документация: `https://<домен>/api-docs`
 - Исходный код: `<ссылка на GitHub>`
-
-## OpenSpec
-
-Проект использует spec-driven development: требования и решения описаны в `openspec/`.
-
-```bash
-openspec list              # активные изменения
-openspec validate --all    # проверка спецификаций
-```
-
-- `openspec/project.md` – контекст проекта и соглашения.
-- `openspec/specs/` – актуальные требования.
-- `openspec/changes/` – предложения изменений (proposal, design, tasks, delta-specs).
